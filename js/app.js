@@ -10,8 +10,12 @@ const products = [
 
 const cart = new Map();
 let currentCategory = "全部";
+// 当前搜索框内容；真正筛选时会去掉前后空格
+let currentKeyword = "";
 
 const productGrid = document.getElementById("productGrid");
+const productEmpty = document.getElementById("productEmpty");
+const productSearch = document.getElementById("productSearch");
 const cartList = document.getElementById("cartList");
 const cartEmpty = document.getElementById("cartEmpty");
 const cartCount = document.getElementById("cartCount");
@@ -24,13 +28,28 @@ function formatPrice(value) {
   return `¥${value.toFixed(2)}`;
 }
 
+// 去掉前后空格。只剩空格时当作没有搜索词，避免误筛空列表
+function normalizedKeyword() {
+  return currentKeyword.trim();
+}
+
+// 分类和搜索始终一起生效：先按分类缩小范围，再按商品名称包含关系筛选
 function visibleProducts() {
-  if (currentCategory === "全部") return products;
-  return products.filter((item) => item.category === currentCategory);
+  const keyword = normalizedKeyword();
+  return products.filter((item) => {
+    const matchCategory =
+      currentCategory === "全部" || item.category === currentCategory;
+    // 只搜名称，不搜简介，例如「早餐」不会因为热豆浆简介而命中
+    const matchName = keyword === "" || item.name.includes(keyword);
+    return matchCategory && matchName;
+  });
 }
 
 function renderProducts() {
-  productGrid.innerHTML = visibleProducts()
+  const items = visibleProducts();
+  // 一条都没有时显示空结果提示，购物车区域不受搜索影响
+  productEmpty.hidden = items.length > 0;
+  productGrid.innerHTML = items
     .map(
       (item) => `
         <article class="product">
@@ -110,6 +129,13 @@ document.getElementById("filters").addEventListener("click", (event) => {
   document.querySelectorAll(".chip").forEach((chip) => {
     chip.classList.toggle("is-active", chip === button);
   });
+  // 换分类后仍保留搜索词，两个条件一起过滤
+  renderProducts();
+});
+
+// 边输入边筛选，不需要额外的搜索按钮；清空后会回到当前分类的全部商品
+productSearch.addEventListener("input", () => {
+  currentKeyword = productSearch.value;
   renderProducts();
 });
 

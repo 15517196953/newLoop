@@ -27,7 +27,18 @@
           <button class="chip" type="button" data-category="日用品">日用品</button>
         </div>
       </div>
+      <!-- 搜索框放在分类下面，按商品名称实时筛选；和分类条件同时生效 -->
+      <label class="search-field">
+        <span class="visually-hidden">搜索商品名称</span>
+        <input
+          id="productSearch"
+          type="search"
+          placeholder="搜索商品名称"
+          autocomplete="off"
+        >
+      </label>
       <div class="product-grid" id="productGrid"></div>
+      <p class="empty" id="productEmpty" hidden>没有找到相关商品</p>
     </section>
 
     <aside class="panel cart-panel" id="cartPanel">
