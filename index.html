@@ -36,6 +36,8 @@
       </div>
       <ul class="cart-list" id="cartList"></ul>
       <p class="empty" id="cartEmpty">还没有商品，先从左边加一件吧。</p>
+      <!-- 有商品时由脚本去掉 hidden；空车时保持隐藏，避免进入 Tab 顺序 -->
+      <button class="clear-cart" id="clearCartBtn" type="button" hidden>清空购物车</button>
       <div class="cart-foot">
         <p>合计 <strong id="cartTotal">¥0.00</strong></p>
         <button class="primary" id="checkoutBtn" type="button">模拟下单</button>

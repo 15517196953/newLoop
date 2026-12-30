@@ -18,6 +18,7 @@ const cartCount = document.getElementById("cartCount");
 const cartTotal = document.getElementById("cartTotal");
 const notice = document.getElementById("notice");
 const cartPanel = document.getElementById("cartPanel");
+const clearCartBtn = document.getElementById("clearCartBtn");
 
 function formatPrice(value) {
   return `¥${value.toFixed(2)}`;
@@ -60,6 +61,8 @@ function renderCart() {
   cartCount.textContent = String(count);
   cartTotal.textContent = formatPrice(total);
   cartEmpty.hidden = items.length > 0;
+  // 显隐只跟是否有商品走，加购、减到 0、清空、下单都会自动对上
+  clearCartBtn.hidden = items.length === 0;
   cartList.innerHTML = items
     .map(
       (item) => `
@@ -92,6 +95,14 @@ function changeQuantity(id, delta) {
   renderCart();
 }
 
+// 一次清空全部商品，不走模拟下单，也不展示下单成功文案
+function clearCart() {
+  if (cart.size === 0) return;
+  cart.clear();
+  notice.hidden = true;
+  renderCart();
+}
+
 document.getElementById("filters").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
@@ -114,6 +125,8 @@ cartList.addEventListener("click", (event) => {
   if (minus) changeQuantity(Number(minus.dataset.minus), -1);
   if (plus) changeQuantity(Number(plus.dataset.plus), 1);
 });
+
+clearCartBtn.addEventListener("click", clearCart);
 
 document.getElementById("checkoutBtn").addEventListener("click", () => {
   if (cart.size === 0) {

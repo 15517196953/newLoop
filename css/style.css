@@ -80,6 +80,7 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 .chip,
 .cart-toggle,
 .primary,
+.clear-cart,
 .qty button {
   border: 0;
   cursor: pointer;
@@ -162,6 +163,27 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 
 .cart-foot { margin-top: 8px; }
 
+/* 清空用次要样式，避免看起来像「模拟下单」主按钮 */
+.clear-cart {
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f3ebe0;
+  color: var(--ink);
+}
+
+/* 防止其它 display 规则盖掉 hidden，确保空车时按钮既看不见也不进 Tab */
+.clear-cart[hidden] {
+  display: none;
+}
+
+.clear-cart:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+
 .notice {
   margin: 12px 0 0;
   color: var(--ok);
@@ -177,7 +199,8 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 
   .cart-toggle,
   .filters,
-  .primary {
+  .primary,
+  .clear-cart {
     margin-top: 12px;
   }
 }
