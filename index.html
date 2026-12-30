@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小满便利店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">模拟前端项目</p>
+      <h1>小满便利店</h1>
+      <p class="subtitle">选几样商品，试一试加入购物车。</p>
+    </div>
+    <button class="cart-toggle" id="cartToggle" type="button">购物车 <span id="cartCount">0</span></button>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>商品</h2>
+        <div class="filters" id="filters">
+          <button class="chip is-active" type="button" data-category="全部">全部</button>
+          <button class="chip" type="button" data-category="饮料">饮料</button>
+          <button class="chip" type="button" data-category="零食">零食</button>
+          <button class="chip" type="button" data-category="日用品">日用品</button>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <aside class="panel cart-panel" id="cartPanel">
+      <div class="panel-head">
+        <h2>购物车</h2>
+      </div>
+      <ul class="cart-list" id="cartList"></ul>
+      <p class="empty" id="cartEmpty">还没有商品，先从左边加一件吧。</p>
+      <div class="cart-foot">
+        <p>合计 <strong id="cartTotal">¥0.00</strong></p>
+        <button class="primary" id="checkoutBtn" type="button">模拟下单</button>
+      </div>
+      <p class="notice" id="notice" hidden></p>
+    </aside>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
