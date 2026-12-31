@@ -36,6 +36,15 @@ body {
   padding: 32px 0 20px;
 }
 
+/* 顶栏操作组允许换行，窄屏时「维护商品」和「购物车」都完整可见 */
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .eyebrow {
   margin: 0 0 6px;
   color: var(--accent);
@@ -133,7 +142,9 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 .cart-toggle,
 .primary,
 .clear-cart,
-.qty button {
+.qty button,
+.inventory-link,
+.back-store {
   border: 0;
   cursor: pointer;
   font: inherit;
@@ -148,15 +159,34 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 
 .chip.is-active,
 .primary,
-.cart-toggle {
+.cart-toggle,
+.inventory-link {
   background: var(--accent);
   color: white;
 }
 
 .cart-toggle,
-.primary {
+.primary,
+.inventory-link,
+.back-store {
   padding: 10px 16px;
   border-radius: 12px;
+}
+
+/* 「维护商品」「返回商店」做成真正的链接，外观与现有按钮对齐 */
+.inventory-link,
+.back-store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-store {
+  background: #f3ebe0;
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .product-grid {
@@ -186,6 +216,12 @@ h1 { margin-bottom: 8px; font-size: 36px; }
 
 .price { font-weight: 700; }
 
+.product-stock {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .product button {
   border: 0;
   border-radius: 10px;
@@ -193,6 +229,13 @@ h1 { margin-bottom: 8px; font-size: 36px; }
   background: #2f241c;
   color: white;
   cursor: pointer;
+}
+
+/* 缺货按钮不可点，同时保留「暂时缺货」文字，不只靠颜色区分 */
+.product button:disabled {
+  background: #cfc4b6;
+  color: #3d342c;
+  cursor: not-allowed;
 }
 
 .cart-list {
@@ -231,7 +274,15 @@ h1 { margin-bottom: 8px; font-size: 36px; }
   display: none;
 }
 
-.clear-cart:focus-visible {
+.clear-cart:focus-visible,
+.chip:focus-visible,
+.cart-toggle:focus-visible,
+.primary:focus-visible,
+.inventory-link:focus-visible,
+.back-store:focus-visible,
+.qty button:focus-visible,
+.product button:focus-visible,
+.stock-input:focus-visible {
   outline: 2px solid var(--accent-dark);
   outline-offset: 2px;
 }
@@ -241,18 +292,106 @@ h1 { margin-bottom: 8px; font-size: 36px; }
   color: var(--ok);
 }
 
+/* 失败说明用文字表达，颜色只作辅助，不能作为唯一提示 */
+.notice.is-error {
+  color: #9b2c2c;
+}
+
+.inventory-layout {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* 库存页用卡片而不是宽表，电脑两列、手机单列，避免左右滑动 */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.inventory-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  background: #fff;
+}
+
+.inventory-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.saved-stock {
+  margin: 8px 0 12px;
+  font-weight: 600;
+}
+
+.stock-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.stock-input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.field-error {
+  margin: 8px 0 0;
+  color: #9b2c2c;
+}
+
+.field-error[hidden],
+.notice[hidden] {
+  display: none;
+}
+
+.inventory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.product-foot {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 800px) {
   .layout,
   .product-grid,
+  .inventory-grid,
   .topbar,
   .panel-head {
     display: block;
   }
 
+  .topbar-actions {
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+
   .cart-toggle,
+  .inventory-link,
+  .back-store,
   .filters,
   .primary,
   .clear-cart {
+    margin-top: 12px;
+  }
+
+  .inventory-card + .inventory-card {
     margin-top: 12px;
   }
 }

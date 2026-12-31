@@ -1,17 +1,12 @@
-// 模拟商品数据。LoopForge 试用时可以直接改这里。
-const products = [
-  { id: 1, name: "冰柠檬茶", category: "饮料", price: 6.5, desc: "清爽解渴" },
-  { id: 2, name: "热豆浆", category: "饮料", price: 4, desc: "早餐常备" },
-  { id: 3, name: "海苔薯片", category: "零食", price: 7.8, desc: "咸香酥脆" },
-  { id: 4, name: "红豆面包", category: "零食", price: 5.5, desc: "下午加餐" },
-  { id: 5, name: "抽纸", category: "日用品", price: 9.9, desc: "家庭装" },
-  { id: 6, name: "牙刷", category: "日用品", price: 12, desc: "软毛两支装" },
-];
+// 首页：分类筛选、名称搜索、库存展示、购物车与模拟下单。
+// 商品清单和库存读写都来自 catalog.js，本文件不再单独维护一份商品数组。
 
 const cart = new Map();
 let currentCategory = "全部";
 // 当前搜索框内容；真正筛选时会去掉前后空格
 let currentKeyword = "";
+// 当前已保存库存。加购、购物车上限、下单扣减都读这一份。
+let inventory = loadInventory();
 
 const productGrid = document.getElementById("productGrid");
 const productEmpty = document.getElementById("productEmpty");
@@ -36,7 +31,7 @@ function normalizedKeyword() {
 // 分类和搜索始终一起生效：先按分类缩小范围，再按商品名称包含关系筛选
 function visibleProducts() {
   const keyword = normalizedKeyword();
-  return products.filter((item) => {
+  return PRODUCTS.filter((item) => {
     const matchCategory =
       currentCategory === "全部" || item.category === currentCategory;
     // 只搜名称，不搜简介，例如「早餐」不会因为热豆浆简介而命中
@@ -45,29 +40,48 @@ function visibleProducts() {
   });
 }
 
+// 提示文字必须出现在页面上。isError 只改样式，文案本身也能说明结果。
+function showNotice(message, isError) {
+  notice.hidden = false;
+  notice.textContent = message;
+  notice.classList.toggle("is-error", Boolean(isError));
+}
+
+function hideNotice() {
+  notice.hidden = true;
+  notice.classList.remove("is-error");
+}
+
 function renderProducts() {
   const items = visibleProducts();
   // 一条都没有时显示空结果提示，购物车区域不受搜索影响
   productEmpty.hidden = items.length > 0;
   productGrid.innerHTML = items
-    .map(
-      (item) => `
+    .map((item) => {
+      const stock = getStock(inventory, item.id);
+      const outOfStock = stock <= 0;
+      // 缺货时按钮不可用，并改成「暂时缺货」，同时卡片上仍显示「库存：0」
+      const actionButton = outOfStock
+        ? `<button type="button" disabled>暂时缺货</button>`
+        : `<button type="button" data-add="${item.id}">加入购物车</button>`;
+      return `
         <article class="product">
           <h3>${item.name}</h3>
           <p class="product-meta">${item.category} · ${item.desc}</p>
+          <p class="product-stock">库存：${stock}</p>
           <div class="product-foot">
             <span class="price">${formatPrice(item.price)}</span>
-            <button type="button" data-add="${item.id}">加入购物车</button>
+            ${actionButton}
           </div>
         </article>
-      `,
-    )
+      `;
+    })
     .join("");
 }
 
 function cartItems() {
   return [...cart.entries()].map(([id, quantity]) => {
-    const product = products.find((item) => item.id === id);
+    const product = PRODUCTS.find((item) => item.id === id);
     return { ...product, quantity };
   });
 }
@@ -102,23 +116,40 @@ function renderCart() {
 }
 
 function addToCart(id) {
-  cart.set(id, (cart.get(id) || 0) + 1);
-  notice.hidden = true;
+  const stock = getStock(inventory, id);
+  const current = cart.get(id) || 0;
+  // 库存为 0，或购物车数量已经等于库存时，不能再加。
+  if (stock <= 0 || current >= stock) {
+    showNotice("库存不足，不能再加了", true);
+    return;
+  }
+  cart.set(id, current + 1);
+  hideNotice();
   renderCart();
 }
 
 function changeQuantity(id, delta) {
-  const next = (cart.get(id) || 0) + delta;
+  const current = cart.get(id) || 0;
+  // 加号再加 1 会超过库存时，数量保持不变，并给出说明。
+  if (delta > 0) {
+    const stock = getStock(inventory, id);
+    if (current + delta > stock) {
+      showNotice("库存不足，不能再加了", true);
+      return;
+    }
+  }
+  const next = current + delta;
   if (next <= 0) cart.delete(id);
   else cart.set(id, next);
+  hideNotice();
   renderCart();
 }
 
-// 一次清空全部商品，不走模拟下单，也不展示下单成功文案
+// 一次清空全部商品，不走模拟下单，也不改库存、不展示下单成功文案
 function clearCart() {
   if (cart.size === 0) return;
   cart.clear();
-  notice.hidden = true;
+  hideNotice();
   renderCart();
 }
 
@@ -129,7 +160,7 @@ document.getElementById("filters").addEventListener("click", (event) => {
   document.querySelectorAll(".chip").forEach((chip) => {
     chip.classList.toggle("is-active", chip === button);
   });
-  // 换分类后仍保留搜索词，两个条件一起过滤
+  // 换分类后仍保留搜索词，两个条件一起过滤；库存按最新已保存值重绘
   renderProducts();
 });
 
@@ -156,14 +187,38 @@ clearCartBtn.addEventListener("click", clearCart);
 
 document.getElementById("checkoutBtn").addEventListener("click", () => {
   if (cart.size === 0) {
-    notice.hidden = false;
-    notice.textContent = "购物车是空的，先加一件商品吧。";
+    showNotice("购物车是空的，先加一件商品吧。", false);
     return;
   }
-  notice.hidden = false;
-  notice.textContent = "模拟下单成功。这只是演示，不会真的付款。";
+
+  // 下单前再读一次最新库存，防止库存页刚改小、首页仍拿着旧数字。
+  inventory = loadInventory();
+  const items = cartItems();
+  const overflow = items.find((item) => item.quantity > getStock(inventory, item.id));
+  if (overflow) {
+    showNotice("有商品数量超过当前库存，请调整购物车后再下单。", true);
+    renderProducts();
+    return;
+  }
+
+  // 先算出扣减后的库存并写入本地；写失败则不下单、不清空购物车。
+  const nextInventory = { ...inventory };
+  items.forEach((item) => {
+    const left = getStock(inventory, item.id) - item.quantity;
+    nextInventory[item.id] = left < 0 ? 0 : left;
+  });
+  const saved = saveInventory(nextInventory);
+  if (!saved.ok) {
+    showNotice(saved.message, true);
+    return;
+  }
+
+  inventory = nextInventory;
+  showNotice("模拟下单成功。这只是演示，不会真的付款。", false);
   cart.clear();
   renderCart();
+  // 下单成功后立刻重绘卡片上的「库存：N」
+  renderProducts();
 });
 
 document.getElementById("cartToggle").addEventListener("click", () => {

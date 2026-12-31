@@ -13,7 +13,11 @@
       <h1>小满便利店</h1>
       <p class="subtitle">选几样商品，试一试加入购物车。</p>
     </div>
-    <button class="cart-toggle" id="cartToggle" type="button">购物车 <span id="cartCount">0</span></button>
+    <!-- 顶栏操作组：维护商品在左，购物车在右，电脑和手机都能直接看到 -->
+    <div class="topbar-actions">
+      <a class="inventory-link" href="inventory.html">维护商品</a>
+      <button class="cart-toggle" id="cartToggle" type="button">购物车 <span id="cartCount">0</span></button>
+    </div>
   </header>
 
   <main class="layout">
@@ -57,6 +61,8 @@
     </aside>
   </main>
 
+  <!-- 先加载共用商品与库存脚本，再加载首页逻辑 -->
+  <script src="js/catalog.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>维护商品库存 · 小满便利店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">模拟前端项目</p>
+      <h1>小满便利店</h1>
+      <p class="subtitle">修改每件商品的库存数量，保存后才会生效。</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="back-store" href="index.html">返回商店</a>
+    </div>
+  </header>
+
+  <main class="inventory-layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>维护商品库存</h2>
+      </div>
+      <!-- 用表单提交保存，键盘在输入框里按 Enter 也能触发保存 -->
+      <form id="inventoryForm" novalidate>
+        <div class="inventory-grid" id="inventoryList"></div>
+        <div class="inventory-actions">
+          <button class="primary" id="saveStockBtn" type="submit">保存库存</button>
+          <a class="back-store" href="index.html">返回商店</a>
+        </div>
+        <!-- 成功或失败说明都出现在页面上，不能只靠颜色区分 -->
+        <p class="notice" id="saveNotice" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>
