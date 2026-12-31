@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品库存维护 - 小满便利店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">模拟前端项目</p>
+      <h1>小满便利店</h1>
+      <h2 class="page-title">商品库存维护</h2>
+      <p class="subtitle">在这里修改每个商品的库存数量。保存后，购买页会按新库存售卖。</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="maintain-link" href="index.html">返回购买页</a>
+    </div>
+  </header>
+
+  <main class="layout inventory-layout">
+    <section class="panel">
+      <div class="inventory-list" id="inventoryList"></div>
+      <button class="primary inventory-save" id="saveStockBtn" type="button">保存库存</button>
+      <p class="notice" id="inventoryNotice" hidden role="status"></p>
+    </section>
+  </main>
+
+  <!-- 维护页只加载共用库存脚本和本页脚本，不加载购买页的 app.js -->
+  <script src="js/stock.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>
